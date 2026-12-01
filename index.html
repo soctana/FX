@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*,*::before,*::after{box-sizing:border-box}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<!-- FX research map, standalone share version v2, 2026-12-01. Source of truth: understanding_map.md -->
+<title>FX 因子研究地圖｜2026-12-01 更新</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~760px) with wide bands for the case grid and matrix; ledger-like, cool paper, one ink-blue accent */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#1b2533; --muted:#5b6676; --line:#dde1e7;
+  --accent:#1f5f7a; --accent-soft:#e3eef3;
+  --main:#1f5f7a; --sec:#8fb7c9; --undet:#b9a46a; --rev:#c0532c; --none:#a7adb6;
+  --yield:#1f5f7a; --risk:#9a4b2a; --flows:#4f6b2e; --regime:#6a4f86;
+  --serif:"Noto Serif TC","Songti TC",serif; --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171e; --surface:#1a212b; --fg:#e4e8ee; --muted:#9aa5b3; --line:#2c3542;
+  --accent:#6fb3cf; --accent-soft:#1e3340;
+  --main:#5fa8c8; --sec:#2f5566; --undet:#8a7a45; --rev:#e07b55; --none:#59616c;
+  --yield:#6fb3cf; --risk:#e09670; --flows:#9cc070; --regime:#b79ad6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171e; --surface:#1a212b; --fg:#e4e8ee; --muted:#9aa5b3; --line:#2c3542;
+  --accent:#6fb3cf; --accent-soft:#1e3340;
+  --main:#5fa8c8; --sec:#2f5566; --undet:#8a7a45; --rev:#e07b55; --none:#59616c;
+  --yield:#6fb3cf; --risk:#e09670; --flows:#9cc070; --regime:#b79ad6; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15.5px;line-height:1.75}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+.col{max-width:760px}
+h1,h2,h3{font-family:var(--serif);text-wrap:balance;line-height:1.35;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:24px;margin-bottom:6px}
+h3{font-size:17px}
+p{margin:0}
+section{display:flex;flex-direction:column;gap:16px;padding-block:36px;border-top:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:18px;color:var(--fg)}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+a{color:var(--accent)}
+.hero{display:flex;flex-direction:column;gap:14px;padding-bottom:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 12px;white-space:nowrap}
+.chip b{font-family:var(--mono);font-weight:500}
+.chip.warn{border-color:var(--rev);color:var(--rev)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* journey */
+.journey{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.step .when{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.step.now{border-color:var(--accent);background:var(--accent-soft)}
+
+/* progress */
+.layers{display:flex;flex-direction:column;gap:14px}
+.layer{display:grid;grid-template-columns:150px 1fr;gap:4px 18px;align-items:start}
+.layer .name{font-weight:700}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.layer .desc{grid-column:2;font-size:14px;color:var(--muted)}
+@media (max-width:560px){.layer{grid-template-columns:1fr}.layer .desc{grid-column:1}}
+
+/* scoreboard */
+.score{width:100%;border-collapse:collapse;font-size:14px}
+.score th,.score td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.score th{font-weight:500;color:var(--muted);font-size:12.5px}
+.score td.n{font-family:var(--mono);white-space:nowrap}
+.tablebox{overflow-x:auto}
+
+/* chains */
+.chains{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.chain{border-left:3px solid var(--accent);padding:4px 0 4px 14px;min-width:0}
+.chain .flow{font-size:14px;color:var(--muted)}
+
+/* group tags */
+.tag{display:inline-block;font-size:11.5px;font-family:var(--mono);padding:0 7px;border-radius:3px;border:1px solid currentColor;line-height:1.7;white-space:nowrap}
+.g-yield{color:var(--yield)} .g-risk{color:var(--risk)} .g-flows{color:var(--flows)} .g-regime{color:var(--regime)}
+
+/* filters + cards */
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 14px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filters button:focus-visible,.matrix td:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card .id{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.card dl{margin:0;display:grid;grid-template-columns:3.6em 1fr;gap:4px 10px;font-size:14px}
+.card dt{color:var(--muted);font-size:12.5px;padding-top:2px}
+.card dd{margin:0}
+.card dd.pick{font-weight:500}
+.defs{margin:0;display:grid;grid-template-columns:3em 1fr;gap:6px 12px;font-size:14.5px;background:var(--accent-soft);border-radius:6px;padding:12px 16px}
+.defs dt{font-weight:700;color:var(--accent)}
+.defs dd{margin:0}
+.card .kept{font-size:12px;color:var(--muted);font-family:var(--mono)}
+
+/* matrix */
+.matrix{border-collapse:separate;border-spacing:2px;font-size:12px}
+.matrix th{font-weight:500;color:var(--muted);padding:2px 4px}
+.matrix thead th{writing-mode:vertical-rl;text-orientation:mixed;height:96px;vertical-align:bottom;white-space:nowrap}
+.matrix tbody th{text-align:left;white-space:nowrap;font-family:var(--mono);color:var(--fg)}
+.matrix tbody th span{font-family:var(--sans);color:var(--muted);margin-left:6px}
+.matrix td{width:26px;height:24px;border-radius:3px;background:transparent;border:1px solid var(--line);text-align:center;font-size:10.5px;color:#fff;font-family:var(--mono)}
+.matrix td.chcell{width:auto;border:0;white-space:nowrap;text-align:left;padding:0 6px}
+.matrix td.chcell .tag{font-size:10.5px;padding:0 4px}
+.matrix th.chcol{color:var(--fg)}
+.matrix tr,.matrix td,.matrix th{transition:opacity .15s}
+.matrix.filtering tbody tr:not(.on){opacity:.15}
+.matrix.filtering [data-col]:not(.colon){opacity:.2}
+.matrix.filtering thead th.colon{color:var(--fg);font-weight:700}
+.caveat{max-width:760px;border:1px dashed var(--muted);border-radius:6px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.chcap{max-width:760px;font-size:14.5px;background:var(--accent-soft);border-radius:6px;padding:10px 14px;min-height:3.4em}
+.c-main{--cc:var(--main)} .c-sec{--cc:var(--sec)} .c-undet{--cc:var(--undet)} .c-rev{--cc:var(--rev)} .c-none{--cc:var(--none)}
+.matrix td[class*="c-"],.legend i[class*="c-"]{background:var(--cc);border-color:var(--cc)}
+.matrix td.c-text,.legend i.c-text{background:repeating-linear-gradient(135deg,var(--cc) 0 1.5px,transparent 1.5px 5px);border:2px solid var(--cc)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:14px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+
+/* residuals */
+.resid{display:flex;flex-direction:column;gap:0}
+.r{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.r .rid{font-family:var(--mono);color:var(--accent);font-weight:500}
+.r .need{font-size:14px;color:var(--muted)}
+.r.hot .rid::after{content:"●";color:var(--rev);margin-left:4px;font-size:10px;vertical-align:top}
+
+.ask{background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.ask ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:8px}
+ul.plain{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+footer{border-top:1px solid var(--line);padding-top:24px;font-size:13.5px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.factor-status{min-width:800px}.factor-status th:first-child{min-width:130px}.factor-status td:nth-child(2){min-width:150px}.factor-status td:nth-child(3){min-width:390px}
+details{margin-top:5px}summary{cursor:pointer;color:var(--accent)}caption{text-align:left;color:var(--muted);margin-bottom:10px}
+@media print{.wrap{padding:16px}.tablebox{overflow:visible}.factor-status{min-width:0}.filters{display:none}.card{break-inside:avoid}details{display:block}}
+</style>
+
+<div class="wrap">
+
+<header class="hero col">
+  <div class="eyebrow">外匯因子研究總覽 · 更新至 2026-12-01</div>
+  <h1>FX 因子研究地圖</h1>
+  <p class="lede">這份研究以十二類金融與總經因素，分析匯率走勢的成因，並檢查它們是否有預測價值。<b>目前最常使用的是相對利率與政策預期；投機部位的兩種常見用法，則尚未得到檢驗支持。</b>歷史案例能幫助我們理解部分傳導機制，但整套方法能否穩定預測行情、改善投資報酬，仍未獲證明。</p>
+  <div class="chips">
+    <span class="chip">已重新檢視的歷史案例 <b>19</b></span>
+    <span class="chip">研究發現與檢驗紀錄 <b>35</b></span>
+    <span class="chip">主要傳導機制 <b>5</b></span>
+    <span class="chip">尚未解釋的問題 <b>10</b></span>
+    <span class="chip warn">正式事前預測紀錄：尚未啟動</span>
+    <span class="chip">外匯與延伸研究分開評估</span>
+  </div>
+</header>
+
+<section id="factor-status">
+ <div class="eyebrow">本次更新 · 2026-12-01</div>
+ <h2>哪些因子最常用？哪些還不足以支持判斷？</h2>
+ <p class="col lede"><b>日常分析以利率水準、利率變化與政策預期為主；風險情緒和跨市場價格提供替代解釋或補充。流動性則主要用來分析融資壓力。</b>投機部位目前只作背景資料：無論用來預測反轉，或判斷衝擊是否會被放大，結果都不穩定。「背離」則仍缺明確定義。</p>
+ <p class="col small muted">先看下表，了解各因子的用途與證據缺口；再看投機部位的檢驗，以及後面的歷史案例。因子前的01–12只是索引編號，不代表重要性排名。「常用」依研究與近期分析的使用情況整理，未計算出現次數，也不代表預測有效。最右欄只統計既有19個歷史案例，近期檢驗另行說明。</p>
+ <div class="tablebox"><table class="score factor-status"><caption>十二因子：目前怎麼用、證據缺在哪裡</caption><thead><tr><th scope="col">因子</th><th scope="col">目前用途／證據狀態</th><th scope="col">如何影響匯率／仍缺什麼證據</th><th scope="col">19案研究方式<br>數據／文字／未查</th></tr></thead><tbody><tr><th scope="row">01 通膨</th><td><b>政策輸入</b><br><span class="small muted">方向取決於情境</span></td>
+<td>通膨新資訊 → 政策／預期實質收益 → 持有條件。<br><span class="small muted">缺口：已公布的 CPI 不能代替預期通膨；高通膨不自動支持本幣。</span><details><summary>依據</summary><a href="../factor_map_v1.md">十二因子的定義與研究設計</a><br><a href="../map_integration_review_v1.md">各因子的證據整理與使用限制</a></details></td>
+<td class="n">3／3／13</td></tr><tr><th scope="row">02 短長期利率</th><td><b>常用主軸</b><br><span class="small muted">方向取決於情境</span></td>
+<td>兩國持有收益的差異及其變化可能影響匯率。須區分利率水準、重新定價，以及賺取利差的carry交易。<br><span class="small muted">缺口：公債殖利率同時反映政策預期、期限溢酬與風險補償；不能只看利率高低判斷匯率方向。</span><details><summary>依據</summary><a href="../understanding_map.md">研究發現與歷史案例總表</a><br><a href="../dominant_factor_review_20261201_v1.md">12月1日行情主因分析（含更正）</a></details></td>
+<td class="n">13／3／3</td></tr><tr><th scope="row">03 利率變化／政策路徑</th><td><b>常用主軸</b><br><span class="small muted">常用，仍難確認獨立效果</span></td>
+<td>新資訊 → 相對政策／收益展望重估 → 匯率。<br><span class="small muted">缺口：19案中只有2案有數據分析、12案以文件判讀；公債利率變化不能直接當作政策意外。這裡的「政策路徑」是本研究對P/E所列「利率變動」因子的解讀。</span><details><summary>依據</summary><a href="../understanding_map.md">研究發現與歷史案例總表</a><br><a href="../map_integration_review_v1.md">各因子的證據整理與使用限制</a></details></td>
+<td class="n">2／12／5</td></tr><tr><th scope="row">04 殖利率曲線</th><td><b>輔助診斷</b><br><span class="small muted">額外資訊價值未明</span></td>
+<td>前後端定價不同，可診斷政策、成長與期限補償。<br><span class="small muted">缺口：19案尚未獨立分析曲線效果；10Y−2Y可由既有短長期利率重建，難以分開計算貢獻。</span><details><summary>依據</summary><a href="../factor_map_v1.md">十二因子的定義與研究設計</a><br><a href="../understanding_map.md">研究發現與歷史案例總表</a></details></td>
+<td class="n">0／1／18</td></tr><tr><th scope="row">05 流動性</th><td><b>壓力情境使用</b><br><span class="small muted">部分傳導環節有證據</span></td>
+<td>融資取得受限 → 融資／避險調整 → 潛在換匯需求。<br><span class="small muted">缺口：海外跨幣基差、本土隔夜融資與交易深度須分開看。央行提供美元融資，不等於私人投資人買入美元現貨；目前也沒有穩定的預警規則。</span><details><summary>依據</summary><a href="../understanding_map.md">研究發現與歷史案例總表</a><br><a href="../map_integration_review_v1.md">各因子的證據整理與使用限制</a></details></td>
+<td class="n">5／5／9</td></tr><tr><th scope="row">06 經濟驚奇</th><td><b>事件觸發</b><br><span class="small muted">尚難確認是否為真正意外</span></td>
+<td>實際發布偏離事前共識 → 政策／收益重新定價。<br><span class="small muted">缺口：缺少完整的事前市場共識與精確發布時序；不能只因利率和匯率當天同時變動，就判定由數據意外驅動。</span><details><summary>依據</summary><a href="../map_integration_review_v1.md">各因子的證據整理與使用限制</a><br><a href="../factor_map_v1.md">十二因子的定義與研究設計</a></details></td>
+<td class="n">3／1／15</td></tr><tr><th scope="row">07 投資人情緒</th><td><b>常用替代解釋</b><br><span class="small muted">方向取決於情境</span></td>
+<td>風險承擔改變 → 持有／防禦需求改變，跨幣反應不同。<br><span class="small muted">缺口：VIX不能代表所有情緒或國別風險，風險趨避也可能與融資壓力並存。11月24日的避險事件研究，四項假說都尚無足夠證據支持或否定。</span><details><summary>依據</summary><a href="../understanding_map.md">研究發現與歷史案例總表</a><br><a href="../results_haven_riskoff_20261124_v1.md">避險事件中的貨幣表現：檢驗結果</a></details></td>
+<td class="n">10／5／4</td></tr><tr><th scope="row">08 跨境投資</th><td><b>重要，但交易環節待查</b><br><span class="small muted">未能追蹤至實際換匯</span></td>
+<td>資產配置 → 換匯／避險調整 → 貨幣需求。<br><span class="small muted">缺口：買入資產未必需要新增換匯，也可能同時避險。已測證券淨流入與美元沒有穩定正向關係，仍缺私人投資人逐日交易資料。</span><details><summary>依據</summary><a href="../understanding_map.md">研究發現與歷史案例總表</a><br><a href="../map_integration_review_v1.md">各因子的證據整理與使用限制</a></details></td>
+<td class="n">3／4／12</td></tr><tr><th scope="row">09 投機部位</th><td><b>不作行情主因或交易理由</b><br><span class="small muted">已測用法未獲支持</span></td>
+<td>原假說是既有部位可能限制交易空間，或放大行情；不能預設一定順勢或反轉。<br><span class="small muted">缺口：11月30日起暫不據此判斷行情主因、選擇替代解釋，或建議加減碼與止損；CFTC部位百分位僅作背景。</span><details><summary>依據</summary><a href="../positioning_lead_results_20261130_v1.md">投機部位能否預測反轉：檢驗結果</a><br><a href="../positioning_amplifier_results_20261130_v1.md">投機部位是否放大衝擊：檢驗結果</a><br><a href="../portfolio_review_workflow_20261124_v1.md">部位檢視流程與因子使用限制</a></details></td>
+<td class="n">3／2／14</td></tr><tr><th scope="row">10 跨市場價格</th><td><b>常用補充／替代解釋</b><br><span class="small muted">效果因貨幣曝險而異</span></td>
+<td>商品／貿易條件與資產需求可能傳到相應貨幣。<br><span class="small muted">缺口：須核對各國出口／進口結構，以及是否受同一外部衝擊影響。商品跌不代表所有貨幣都應跌，也不能與風險情緒重複計算影響。</span><details><summary>依據</summary><a href="../map_integration_review_v1.md">各因子的證據整理與使用限制</a><br><a href="../dominant_factor_review_20261201_v1.md">12月1日行情主因分析（含更正）</a></details></td>
+<td class="n">2／3／14</td></tr><tr><th scope="row">11 相對評價</th><td><b>慢變背景</b><br><span class="small muted">合理價值基準尚待驗證</span></td>
+<td>競爭力／相對價格偏離 → 長期配置或均值回歸候選。<br><span class="small muted">缺口：實質有效匯率（REER）偏離歷史均值不等於低估；也不能因跌幅大就判便宜。目前缺可靠的反轉時點判準。</span><details><summary>依據</summary><a href="../factor_map_v1.md">十二因子的定義與研究設計</a><br><a href="../map_integration_review_v1.md">各因子的證據整理與使用限制</a></details></td>
+<td class="n">2／2／15</td></tr><tr><th scope="row">12 背離</th><td><b>定義與用途待釐清</b><br><span class="small muted">原始定義未明</span></td>
+<td>作為本研究方法參考的外匯管理人P/E Investments，未明確界定「背離」；本研究暫以兩國綜合領先指標（CLI）之差作候選衡量。<br><span class="small muted">缺口：景氣指標差與匯率方向不穩；政策背離已屬利率與政策預期，不能改名後視為「背離」因子已通過驗證。</span><details><summary>依據</summary><a href="../factor_map_v1.md">十二因子的定義與研究設計</a><br><a href="../understanding_map.md">研究發現與歷史案例總表</a></details></td>
+<td class="n">5／0／14</td></tr></tbody></table></div>
+ <p class="col small">例如「13／3／3」表示：19案中，13案有數據分析、3案僅依文件判讀、3案未研究該因子。有數據不等於已證明因果；研究案例較多，也不等於因子更可靠。</p>
+</section>
+<section class="col" id="unresolved-logic">
+ <div class="eyebrow">如何理解證據不足</div><h2>證據不足，可能是四種不同問題</h2>
+ <div class="chains">
+  <div class="chain"><h3>投機部位：已測用法缺乏支持</h3><p>現有檢驗不支持由「空頭很多」推論回補風險較高，也不支持由「部位擁擠」推論衝擊更大。這不表示所有投機行為都沒有影響。</p></div>
+  <div class="chain"><h3>背離：研究對象仍未定義清楚</h3><p>原始因子清單沒有說清楚「背離」指什麼。本研究試用兩國景氣差異，但與匯率的關係不穩；政策差異已包含在利率與政策預期中，不能另算一項有效因子。</p></div>
+  <div class="chain"><h3>曲線與跨境投資：難以分離效果或追蹤交易</h3><p>殖利率曲線與短長期利率使用相同資料，難判斷額外提供多少資訊。跨境投資則缺少幣別、避險比例和實際換匯交易，無法從資產流量直接推論貨幣買賣。</p></div>
+  <div class="chain"><h3>經濟驚奇與估值：缺預期基準或進場時點</h3><p>經濟驚奇必須比較實際發布與事前市場共識；估值則需要合理價值基準，以及價格為何、何時回歸的機制。發布當天同漲同跌，或價格偏離均值，都不足以證明有進場優勢。</p></div>
+ </div>
+</section>
+<section class="col" id="positioning-update">
+ <div class="eyebrow">重點更新 · 投機部位</div><h2>投機部位：目前只能留作背景</h2>
+ <p><b>目前不使用投機部位判斷行情主因，也不據此建議加減碼或止損。</b>11月30日檢視檢驗結果後，已將它改列待研究；既有歷史觀察與檢驗結果保留，供後續核對。</p><p class="small">檢驗使用CFTC傳統分類報告（Legacy）的非商業部位，涵蓋7個G10貨幣、以週為頻率，不能據此否定所有投機行為。</p>
+ <table class="score"><thead><tr><th>待驗證的用法</th><th>既有檢驗</th><th>目前能說什麼</th></tr></thead><tbody>
+ <tr><th>極端部位預告反轉／回補</th><td>方向檢驗（研究編號F34）：7幣、2,413個事件；4週反轉報酬−0.126%，95%信賴區間−0.487～+0.147%；反向大幅波動的頻率約為比較組的0.99倍。</td><td>無穩定領先；尾端風險未獲支持，不能排除小幅升高。</td></tr>
+ <tr><th>部位放大不利衝擊</th><td>放大效果檢驗（研究編號F35）：當衝擊方向不利於擁擠部位時，擁擠貨幣比同週非擁擠貨幣多反應：利率衝擊0.01個標準差，風險衝擊0.04個標準差。信賴區間皆跨0，後4週也無穩定放大。</td><td>證據不足以支持放大效果；仍不能排除利率／風險衝擊下約0.35／0.31個標準差的放大。兩項檢驗使用同一批部位資料，不能當成兩組獨立證據。</td></tr>
+ <tr><th>事件機率／樂透型需求</th><td>已找到明尼亞波利斯聯準銀行的市場隱含機率資料（MPD），可觀察選擇權偏斜與尾端定價；尚未制定正式檢驗規格或測試假說。</td><td>目前只有假說。風險中性機率包含風險溢酬，不能直接當作事件真實機率；也未能由選擇權定價確認投機淨買盤。</td></tr>
+ </tbody></table>
+ <p class="small">值得進一步研究的問題是：在考慮利率、風險與事件資訊後，事件前的選擇權定價能否提供額外解釋或預測資訊？目前尚未展開新檢驗。CFTC金融期貨交易人分類（TFF）、部位變化、部位效果隨時間改變，以及金銀部位，仍未測試。</p>
+ <p class="small">依據：<a href="../positioning_lead_results_20261130_v1.md">投機部位能否預測反轉：檢驗結果</a>、<a href="../positioning_amplifier_results_20261130_v1.md">投機部位是否放大衝擊：檢驗結果</a>、<a href="../lottery_factor_data_feasibility_20261130_v1.md">事件押注與選擇權資料：可行性調查</a>。目前使用方式見<a href="../portfolio_review_workflow_20261124_v1.md">部位檢視流程與因子使用限制</a>第3.4節。</p>
+</section>
+<section class="col" id="recent-use">
+ <div class="eyebrow">近期使用紀錄 · 與歷史證據分開</div><h2>近期例子：利率與風險情緒如何競爭解釋</h2>
+ <p>12月1日的最新分析，以<b>美國前端利率重新定價</b>為美元走強的主要解釋，替代解釋則是風險情緒與商品價格。分析曾將其他央行概括為轉鴿，之後已修正：這只適用於澳洲。各國重新定價幅度尚未完整比較，瑞郎抗跌也仍難解釋，因此目前信心為中等。</p>
+ <p>11月24日的避險事件研究，四項假說均未能得到明確支持或否定。澳幣／日圓在風險衝擊當下下跌，不代表之後兩個月會持續下跌。這限制了風險情緒因子的預測用途。12月1日該輪未查流動性與跨境投資，因此無法據此判斷兩者是否有影響。</p>
+ <p class="small">本節轉述既有研究紀錄，沒有重抓12/01市場。來源：<a href="../dominant_factor_review_20261201_v1.md">12月1日行情主因分析（含更正）</a>（以§8更正為準）、<a href="../results_haven_riskoff_20261124_v1.md">避險事件中的貨幣表現：檢驗結果</a>。本研究另將黃金、白銀與反身性列為延伸題目（內部稱DLC）。金銀供需或價格回饋機制的研究成果，與外匯十二因子的證據分開評估。</p>
+</section>
+
+<section class="col">
+  <div class="eyebrow">研究方法</div>
+  <h2>為什麼不直接做量化模型</h2>
+  <p>起點是 FX 專業管理人 P/E Investments。他們是系統化的量化管理人，權重隨時間更新，用三大因子群看匯率：<span class="tag g-yield">Yield 收益</span>、<span class="tag g-risk">Risk 風險</span>、<span class="tag g-flows">Capital Flows 資金</span>。他們沒有公開權重與參數，所以凡是我們補上的定義都是自建。</p>
+  <div class="journey">
+    <div class="step"><span class="when">探索期 · 資料 2000–2014</span><h3>先試自動化</h3><p class="small">人工設計篩選條件、按月更新權重、增加因子，以及以不同頻率辨識市場狀態，所試五條路線都沒勝過單純的 carry（買高息、賣低息）。</p></div>
+    <div class="step"><span class="when">原因</span><h3>穩定辨識仍不足</h3><p class="small">探索期危機與持續狀態有限，所試規則估不穩；這是方法限制的可能解釋，尚未證實是模型失敗的原因。</p></div>
+    <div class="step now"><span class="when">現行主線 · 2026-11-13 起</span><h3>案例理解＋事前紀錄</h3><p class="small">先用歷史案例理解「因子 → 傳導管道 → 匯率」，再用於當下分析。下一階段計畫在行情發生前記錄判斷與機率，事後對照；正式紀錄尚未開始，carry保留作比較基準。</p></div>
+  </div>
+  <p class="small muted">所試探索中有改善的系統化改動是把研究貨幣從9個擴到14個（加入墨西哥披索、南非幣、波蘭茲羅提、捷克克朗與巴西雷亞爾）：在模型成本假設下，carry 的 Sharpe 從 0.22 升到 0.35（2003–2014 探索期，不代表實盤可達）。但「沒贏過 carry」不代表 carry 本身有效：在 2015–2026的後續歷史檢驗期間，carry 扣成本後的 Sharpe 只有 −0.03。它在這裡的角色是比較基準，不是有效策略。</p>
+</section>
+
+<section class="col">
+  <div class="eyebrow">研究進度</div>
+  <h2>解釋、數據檢驗與預測，各做到哪一步？</h2>
+  <div class="layers">
+    <div class="layer"><span class="name">歷史案例解釋</span>
+      <p class="desc">19個案例都已重新比較主要解釋與替代解釋；15案更新了分析，4案保留原結論。這表示案例已重新檢視，不代表每段行情都已完整解釋；相關研究文件仍未全部審閱。</p></div>
+    <div class="layer"><span class="name">數據與統計檢驗</span>
+      <p class="desc">已整理35條研究發現與檢驗紀錄，區分單案觀察、多案比較及跨貨幣／跨期間統計；其中也包含未獲支持的假說。現有證據來自歷史資料，尚無正式事前預測驗證。</p></div>
+    <div class="layer"><span class="name">正式事前預測</span>
+      <p class="desc">尚未開始。曾做過少量先隱藏答案、再作判斷的歷史演練，但仍可能受已知歷史影響，結果也未勝過簡單基準。</p></div>
+  </div>
+</section>
+
+<section class="col">
+  <div class="eyebrow">從因子到匯率</div>
+  <h2>十二因子如何組成五類傳導機制</h2>
+  <p>P/E 在 2019 年的基金申報文件中列出了因子清單。我們把它整理成 12 個因子，編號、歸類與定義都是自建：01 通膨、02 利率水準、03 政策路徑、04 殖利率曲線、05 流動性、06 數據驚奇、07 風險情緒、08 跨境資金、09 投機部位、10 跨市場價格、11 相對評價、12 景氣背離。這些因素可能反映同一個衝擊，不能把每項都當成獨立證據相加。以下將它們整理為五類可能的傳導機制：</p>
+  <div class="chains">
+    <div class="chain"><h3>A · 相對政策與收益重估</h3><p class="flow">新數據、央行溝通 → 兩國預期收益改變 → 匯率。目前最常採用的主要解釋，但市場利差混合了預期與風險補償，不等於直接量到預期。</p></div>
+    <div class="chain" style="border-color:var(--risk)"><h3>B · 利差交易、風險與融資</h3><p class="flow">利差提供持有誘因；信用或風險衝擊 → 需求／融資調整 → 匯率。私人調倉是機制候選，以CFTC部位百分位衡量的放大效果未獲支持，目前不作行情或交易判斷依據。</p></div>
+    <div class="chain" style="border-color:var(--risk)"><h3>C · 美元荒</h3><p class="flow">美元取得受限 → 換匯成本上升 → 融資與避險調整可能支持美元，最後結果還要看避險與政策力量。日圓走強也不能排除它。</p></div>
+    <div class="chain" style="border-color:var(--regime)"><h3>D · 政策約束</h3><p class="flow">匯率下限、干預等制度改變價格行為。要和一般的利率或融資供給分開看。</p></div>
+    <div class="chain" style="border-color:var(--flows)"><h3>E · 政治與財政風險溢價</h3><p class="flow">主權利差與歐元同期相關約 −0.35；政策不確定性指數只有弱關係或方向不穩。</p></div>
+  </div>
+</section>
+
+</div>
+
+<div class="wrap" style="padding-block:0">
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">歷史案例</div>
+    <h2>每個案例：主要解釋、替代解釋與改判條件</h2>
+    <p>以下是各段歷史行情目前最有說服力的解釋，以及可能推翻它的替代解釋。這些都是研究假說，尚未證明為主導原因。卡片沿用11月16日的歷史分析；其中關於投機部位的說法，須受前述11月30日檢驗結果限制。</p>
+    <dl class="defs">
+      <dt>主要解釋</dt><dd>目前最能統整該段行情的解釋，仍待更多證據檢驗。</dd>
+      <dt>替代解釋</dt><dd>能解釋同一批事實、但依賴不同傳導機制的另一種說法。兩者可能同時作用，問題是誰能更好解釋方向、轉折與各貨幣的差異。</dd>
+      <dt>改判條件</dt><dd>看到什麼新證據，會改採替代解釋，或縮小主要解釋的適用範圍。</dd>
+    </dl>
+  </div>
+  <div class="filters" role="group" aria-label="依主題篩選案例">
+    <button type="button" data-f="all" aria-pressed="true">全部 19</button>
+    <button type="button" data-f="risk" aria-pressed="false">危機／融資</button>
+    <button type="button" data-f="yield" aria-pressed="false">政策／收益</button>
+    <button type="button" data-f="regime" aria-pressed="false">制度／干預</button>
+    <button type="button" data-f="flows" aria-pressed="false">美元整體／資金</button>
+  </div>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section>
+  <div class="col" style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">歷史研究分布</div>
+    <h2>十九個歷史案例，各研究了哪些因子？</h2>
+    <p>每列是一段歷史行情，每欄是一項因子；E、X開頭的代碼是案例索引，可與上方卡片對照。空白表示尚未研究；實心表示做過數據分析，斜線表示僅依文件判讀。顏色與格內文字表示研究判斷的角色，並非因果貢獻比例。</p>
+  </div>
+  <div class="legend">
+    <span><i class="c-main"></i>主導</span><span><i class="c-sec"></i>次要／條件</span><span><i class="c-undet"></i>已量測、角色未定</span><span><i class="c-rev"></i>方向相反</span><span><i class="c-none"></i>查過、無作用</span><span><i></i>未查</span>
+    <span style="flex-basis:100%;height:0"></span>
+    <span><i class="c-main"></i>實心＝本專案量測</span><span><i class="c-main c-text"></i>空心斜線＝僅文字判讀</span><span class="muted">（顏色表示角色，填法表示證據來源）</span>
+  </div>
+  <div class="filters" id="chainbtns" role="group" aria-label="依傳導鏈檢視矩陣"></div>
+  <p class="chcap" id="chcap" aria-live="polite"></p>
+  <div class="tablebox"><table class="matrix" id="matrix"></table></div>
+  <div class="caveat">
+    <p><b>讀這張圖前的三個提醒</b>（傳導鏈篩選是發想用的視覺輔助）</p>
+    <ul class="plain small">
+      <li><b>分類用來幫助閱讀。</b>「傳導鏈」欄依各案主要解釋整理，尚未另外驗證分類是否準確。A–E對應上方五類機制；第一個字母表示主要機制，同一案例可涉及多類。</li>
+      <li><b>鏈和因子高度重疊。</b>B 鏈涵蓋 12 欄中的 7 欄，選了之後大半張表仍亮著；較有區分力的是 C、D、E。</li>
+      <li><b>看到的是證據分布，不是因果強度。</b>一欄亮得多，代表查得多，不代表那個因子比較重要。</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<div class="wrap">
+<section class="col">
+  <div class="eyebrow">尚未解釋的行情</div>
+  <h2>還解釋不了的十件事</h2>
+  <p>我們把解釋不了的部分保留下來，不硬塞給某個因子。紅點標的是缺口落在<b>私人換匯／避險行為</b>的題目，這正是公開資料最拿不到的環節。</p>
+  <div class="resid" id="resid"></div>
+  <p class="small muted">後續可優先釐清2022年CPI發布與美元反應的先後順序（R8），或尋找2003–04年美元走弱的收益／配置證據（R1）。是否繼續研究，取決於新資料能否改變解釋。</p>
+</section>
+
+<section class="col">
+  <div class="eyebrow">已修正的看法</div>
+  <h2>哪些常見推論未獲支持，或已被修正？</h2>
+  <ul class="plain">
+    <li><b>用日圓方向判斷是不是美元荒</b>：2008 年 10 月美元融資壓力與日圓大漲（對數報酬約+7.51%）同時出現，這個二分法已撤回。</li>
+    <li><b>VIX 回落當作反彈訊號</b>：13 次事件之後三個月的平均反轉IC（先前跌幅與後續報酬的跨幣相關）為−0.055，不優於一般月份。只否定這個固定的月頻規格。</li>
+    <li><b>景氣背離（自建的領先指標差）</b>：和匯率的同期方向不穩，8 幣全期約 −0.03。不否定所有成長資訊。</li>
+    <li><b>美國資金流總量</b>：92 季長期證券淨流入與美元方向沒有穩定正向關係（−0.12 與 −0.16）。這是總量代理，不代表所有資金流都無效。</li>
+    <li><b>美國融資利差當領先指標</b>：部分事件同步或落後，不能當穩定的預警工具。原本「類似情境有多常出現該結果」的統計存在資料與定義問題，目前暫不引用。</li>
+    <li><b>「2022 年 9 月後日圓不再創新低」</b>：10 月月底日圓又跌約 2.6%，已撤回。干預的效果仍待逐日對時。</li>
+  </ul>
+</section>
+
+<section class="col">
+  <div class="ask">
+    <div class="eyebrow">給你的切入點</div>
+    <h2>三種最有幫助的回饋</h2>
+    <ol>
+      <li><b>挑戰案例中的主要解釋。</b>挑一個你認為替代解釋更有說服力的案例，說明理由。最有幫助的是指出：哪項觀察能讓兩種解釋分出高下。</li>
+      <li><b>補「私人換匯與避險」這一環。</b>2003–04年美元、2017年歐元、2020年美元荒、2006年紐幣與2024年底美元等案例，都有同一類缺口：看得到官方操作和資產總流量，看不到投資人實際的換匯與避險調整。境外基金的避險級別、申贖、通路資料，或你對壽險、投信避險行為的了解，可能正好補到這塊。</li>
+      <li><b>從產品端提問題。</b>如果這套理解要變成對你有用的東西，你最想先回答哪個問題？例如避險比率何時該調、哪些幣別級別的風險被低估。這能幫我們決定研究優先序。</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="col"><p>版本v2 · 2026-12-01；保留 <a href="research_map_share_v1.html">11/16舊版</a>。來源與更新說明：<a href="../research_map_update_20261201_v2.md">本頁更新與核對說明</a>。</p>
+  <p><b>限制。</b>本頁的案例判斷都是「目前最有說服力的研究假說」，尚未確認為實際成因；歷史回放可能受事後知識影響，不算乾淨的預測證據。研究紀錄包含歷史觀察、統計檢驗及未獲支持的假說，不能視為35條已證實規律。兩項投機部位檢驗在執行前已寫下規格，但仍使用歷史資料，不屬事前預測驗證。所有績效數字都來自探索或演練，不是實盤。本頁不構成投資建議。</p>
+</footer>
+</div>
+
+<script>
+const G={yield:["Yield","g-yield"],risk:["Risk","g-risk"],flows:["資金","g-flows"],regime:["制度","g-regime"]};
+const CASES=[
+ ["E14","2020 年 3 月中旬：日圓對美元下跌",["risk"],"美元融資與現金取得壓力，壓過日圓的避險需求","美元資產本身的避險吸引力","拿不到私人逐日換匯與遠期避險調整的資料。若另一種需求更能解釋主要買盤，就改選",0],
+ ["E4","2008 年 9–10 月：雷曼後美元與日圓同時走強",["risk"],"去槓桿，美元與日圓沿著不同的負債管道被買回","單純的安全資產偏好就夠解釋","英鎊重挫、瑞郎持平還解不開；若部位證據不支持而對手更完整，就改選",0],
+ ["E2","2007 年 8 月：BNP 凍結基金",["risk"],"信用不透明，銀行囤積資金，融資供給收縮","一般的風險偏好下降，不需要融資約束","看到的是歐元銀行間壓力，不等於全球對美元現貨的需求，中間還缺私人去槓桿的證據",0],
+ ["E3","2008 年 2–3 月：防禦貨幣走強",["risk"],"信用風險下的防禦需求，加上融資交易部位縮減","美國降息帶動收益重估就夠了","日圓、瑞郎走強不能排除融資危機；若收益更能解釋跨幣與階段差異，就改選",0],
+ ["E6","2011 年底：海外美元融資",["risk"],"美國以外的美元取得壓力，以及官方供給的調整","國別風險或相對收益也能解釋歐元弱","官方借款的使用量受價格與期限影響，不等於私人買盤；匯率主因仍未識別",1],
+ ["E13","2019 年 9 月：美國回購利率尖峰（反例）",["risk"],"美國本土抵押融資與準備金分配錯配，主要影響短率","央行迅速供給資金，切斷了原本可能擴大的匯率傳導","缺少「沒介入會怎樣」的對照；介入後平均變動小，不代表各幣都沒動",1],
+ ["X1","2010 年 6–9 月：歐債壓力後跨幣反彈",["risk"],"壓力消退，風險與配置修復","相對收益重估就足以解釋跨幣差異","日圓仍在升值，長率截面相關 +0.62，限制了單一風險解釋",0],
+ ["E1","2006 年 3 月：紐幣、澳幣急跌",["risk","yield"],"高息貨幣的配置撤出與相對收益重估，包括對融資貨幣的利率預期改變","紐西蘭自身景氣與貿易條件就夠解釋","沒有私人換匯資料；若本地因素更能解釋紐、澳之間的差異，就改選",0],
+ ["E7","2012 年底–2013 年初：安倍經濟學，日圓貶值",["yield"],"日本寬鬆承諾帶動預期重估","全球風險修復，加上日圓融資部位擴張","美國同時也在寬鬆，預期與部位分不開；若後者更符合時序，就改選",0],
+ ["E9","2014 年 3 月–2015 年 3 月：歐元走向 QE",["yield"],"ECB 相對 Fed 的寬鬆政策組合","歐洲風險、配置與期限溢酬，不一定經過預期短率","缺少相對預期與風險的拆解；若獨立的風險需求更強，就改選",0],
+ ["E15","2021–2022 年：日圓重貶",["yield","regime"],"日美政策與收益條件分化","當期 carry、部位與風險已經足夠，不需要額外的預期訊息","已撤回「9 月後不再創新低」的說法；干預、YCC 與後段反彈都還要逐日對時",0],
+ ["E8","2013 年 5–6 月：縮減購債恐慌，澳幣走弱",["yield"],"美國政策前景改變，加上澳洲相對收益重估","商品與中國前景","6 月澳幣相對其他幣的差異，不能只靠美國的共同衝擊解釋；若商品更強，就改選",0],
+ ["E12","2019 年上半年：澳幣走弱",["yield"],"澳洲相對收益與政策展望下修","共同的美元衝擊在各幣引起不同反應，或中國與貿易曝險","澳幣對另外四個貨幣也弱，「只是美元強」說不通；若貿易風險更完整，就改選",0],
+ ["E11","2016 年底–2018 年 1 月：歐元上漲 18.5%（對數）",["risk","yield"],"第二季與 11 月：歐元區國別風險折價下降（11月支持此解釋的證據較弱）","相對政策路徑重新定價","12 月對不上，限制了適用範圍；若同期的政策證據更強就改選。缺隔夜指數交換利率（OIS）資料不能當成支持風險說的理由。另外，漲幅約一半是美元普遍走弱",0],
+ ["E5","2011 年 7–9 月：瑞郎飆升與匯率下限",["regime","risk"],"前段是避險需求；9/6 的跳價主要來自央行宣布 1.20 下限","需求退潮與平倉，加上 8 月的利率與供給措施","宣布下限之前，EUR/CHF 已從 1.0451 回到 1.1111，8 月的回落不能都歸給下限",0],
+ ["E10","2015 年 1 月 15 日：瑞郎撤除下限",["regime"],"撤除下限是首要觸發，跳多少另外討論","避險與平倉先觸發跳價，制度只是剛好同時","若分鐘級時序顯示主要跳價早於公告，就降低觸發判斷",1],
+ ["X2","2010 年 12 月–2011 年 3 月：美元弱、各幣分化",["yield","regime"],"各國政策與衝擊的差異","商品曝險與資產需求的差異","日圓含震後 G7 聯合干預，不能只看季末就判定風險偏好上升",0],
+ ["E16","2001–2008 年：美元長期走弱",["flows","yield"],"四段中三段以收益重估為主要解釋；2003–04仍無法判定","單靠實質收益水準就能統整整段","2003–04 名目利差有利美元，美元卻跌了約 23%；需要獨立的預期收益或換匯證據才能決勝",0],
+ ["X3","2024 年 10 月–2025 年 1 月：美元全面走強",["flows","yield"],"相對收益重新定價（工作假說）","美國資產需求本身產生美元買盤","九個貨幣同向不代表原因來自外部；若未避險換匯資料更能解釋轉折，就改選",1]
+];
+const card=c=>`<article class="card" data-g="${c[2].join(" ")}"><header><span class="id">${c[0]}</span><span>${c[2].map(g=>`<span class="tag ${G[g][1]}">${G[g][0]}</span>`).join(" ")}</span></header><h3>${c[1]}</h3><dl><dt>主要解釋</dt><dd class="pick">${c[3]}</dd><dt>替代解釋</dt><dd>${c[4]}</dd><dt>改判條件</dt><dd>${c[5]}</dd></dl>${c[6]?'<span class="kept">重新檢視後保留原結論</span>':''}</article>`;
+const cardsEl=document.getElementById("cards");
+cardsEl.innerHTML=CASES.map(card).join("");
+document.querySelectorAll(".filters button[data-f]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".filters button[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  const f=b.dataset.f;
+  cardsEl.querySelectorAll(".card").forEach(el=>{el.hidden=!(f==="all"||el.dataset.g.split(" ").includes(f))});
+}));
+
+const COLS=["01 通膨","02 利率水準","03 政策路徑","04 曲線","05 流動性","06 驚奇","07 情緒","08 跨境資金","09 部位","10 跨市場","11 評價","12 景氣背離","政策約束"];
+const M={
+E1:"02次數 03次數 07未定數 08主文",E2:"02次數 05主文 07次數 09次文",E3:"02次數 05次數 07主文",
+E4:"02主數 03次文 05主數 07主數 08次文 09次文 10次文",E5:"02反文 03次文 05次文 07主文 11次文 13主文",
+E6:"02次數 05主文 07次數",E7:"01次文 02未定數 03主文 07次文 12反數 13次文",E8:"02次數 03主文 07未定數",
+E9:"02未定數 03主文 12反數",E10:"01次文 02反文 03次文 05次文 07無文 11次文 13主文",
+E11:"01反數 02反數 03反數 07次數 08未定數 09次數 10未定數 11次數 12次數",
+E12:"01次文 02主文 03主文 04次文 05次文 06次文 07次數 08次文 10次文",E13:"05未定數",
+E14:"02主數 05主數 06反數 07主數 08未定文 09無數",E15:"02主數 03主文 06次數 12反數 13次文",
+E16:"01次數 02次數 03次文 06次數 07次數 08次數 09未定數 10無數 11次數 12反數",
+X1:"03次文 05次數 07主文",X2:"01次數 03主文 07未定數 10次文 13次文",X3:"02次數 03次文 08未定數"};
+const LBL={E1:"2006 紐澳",E2:"2007 BNP",E3:"2008 初",E4:"2008 雷曼",E5:"2011 瑞郎",E6:"2011 美元融資",E7:"2012 安倍",E8:"2013 縮減",E9:"2014 歐元QE",E10:"2015 瑞郎",E11:"2017 歐元",E12:"2019 澳幣",E13:"2019 repo",E14:"2020 疫情",E15:"2022 日圓",E16:"2001–08 美元",X1:"2010 反彈",X2:"2011 分化",X3:"2024 美元"};
+const CLS={"主":"c-main","次":"c-sec","未定":"c-undet","反":"c-rev","無":"c-none"};
+const WORD={"主":"主導","次":"次要","未定":"角色未定","反":"方向相反","無":"無作用"};
+/* 案例 → 首選所走的傳導鏈（本頁依各案首選整理）；鏈 → 涉及的因子欄 */
+const CH={E1:"BA",E2:"B",E3:"B",E4:"BC",E5:"DB",E6:"C",E7:"A",E8:"AB",E9:"A",E10:"D",E11:"EA",E12:"A",E13:"C",E14:"C",E15:"AD",E16:"A",X1:"B",X2:"AD",X3:"A"};
+const CF={A:[1,2,3,4,6],B:[2,3,5,7,8,9,10],C:[5,8],D:[13],E:[7]};
+const CN={A:"相對政策與收益",B:"利差交易、風險與融資",C:"美元荒",D:"政策約束",E:"政治與財政風險"};
+const CC={A:"g-yield",B:"g-risk",C:"g-risk",D:"g-regime",E:"g-flows"};
+const CAP={
+ all:"選擇一類傳導機制，表格會突顯相關案例與因子欄。分類只是閱讀輔助，不代表已確認該機制的因果效果。",
+ A:"政策路徑在19案中有6案被判為主導，但多依文件判讀，未直接量到預期。利率水準在2017年歐元案例與匯率方向相反；景氣差異在安倍經濟學、歐元QE、2022年日圓與2000年代美元案例也有反向結果。這些反例限制了單一利率故事的適用範圍。",
+ B:"風險情緒在雷曼危機有數據分析，在2008年初、2011年瑞郎及2010年反彈等案例主要依文件判讀。歷史投機部位欄保留，但11月30日兩項檢驗未獲支持，目前不據此判斷行情。高息貨幣先跌，本身不能證明是平倉或融資壓力所致。",
+ C:"雷曼危機與2020年疫情有融資壓力的數據分析；2011年底主要依文件判讀，2019年repo事件對匯率的作用仍未確定。在此類案例中，跨境投資僅雷曼危機與疫情案有記錄，仍缺私人逐日換匯與避險交易。",
+ D:"政策約束在2011年瑞郎設下限、2015年撤下限時被判為主導；在2022年日圓及2011年各幣分化時為次要因素。這些判斷依據文件與事件時序；制度改變何時觸發行情較清楚，但不能單憑公告解釋幅度與持續時間。",
+ E:"政治與財政風險沒有獨立欄位，目前以風險情緒等欄輔助表達。2017年歐元案有相關數據分析；主權利差與匯率同時變動，仍不足以分離政治風險、信用與流動性的各自影響。"};
+const tbl=document.getElementById("matrix");
+let html="<thead><tr><th></th><th class=\"chcol\" scope=\"col\">傳導鏈</th>"+COLS.map((c,i)=>`<th scope="col" data-col="${i+1}">${c}</th>`).join("")+"</tr></thead><tbody>";
+for(const id of Object.keys(M)){
+  const cells={};
+  M[id].split(" ").forEach(t=>{const m=t.match(/^(\d\d)(主|次|未定|反|無)(數|文)$/);cells[+m[1]]=[m[2],m[3]];});
+  html+=`<tr data-ch="${CH[id]}"><th scope="row">${id}<span>${LBL[id]}</span></th><td class="chcell">${[...CH[id]].map(k=>`<span class="tag ${CC[k]}">${k}</span>`).join(" ")}</td>`;
+  for(let i=1;i<=13;i++){const v=cells[i];
+    html+=v?`<td data-col="${i}" class="${CLS[v[0]]}${v[1]==="文"?" c-text":""}" title="${id} · ${COLS[i-1]}：${WORD[v[0]]}（${v[1]==="數"?"本專案量測":"僅文字判讀"}）">${v[0]}</td>`:`<td data-col="${i}" title="${id} · ${COLS[i-1]}：未查"></td>`;}
+  html+="</tr>";
+}
+tbl.innerHTML=html+"</tbody>";
+const capEl=document.getElementById("chcap");
+function showChain(k){
+  document.querySelectorAll("#chainbtns button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k?"true":"false"));
+  capEl.textContent=CAP[k];
+  tbl.classList.toggle("filtering",k!=="all");
+  tbl.querySelectorAll("tbody tr").forEach(tr=>tr.classList.toggle("on",k==="all"||tr.dataset.ch.includes(k)));
+  tbl.querySelectorAll("[data-col]").forEach(el=>el.classList.toggle("colon",k==="all"||CF[k].includes(+el.dataset.col)));
+}
+document.getElementById("chainbtns").innerHTML=`<button type="button" data-k="all" aria-pressed="true">全部</button>`+Object.keys(CN).map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${k} · ${CN[k]}</button>`).join("");
+document.querySelectorAll("#chainbtns button").forEach(b=>b.addEventListener("click",()=>showChain(b.dataset.k)));
+showChain("all");
+
+const RES=[
+ ["R1","2003–04 年美元普跌約 23%，但名目利差當時有利美元。","低實質收益，與資產配置或估值重估，目前仍難分出主次。缺預期實質收益與真實換匯資料。",1],
+ ["R2","2017 年歐元漲幅中約一半的美元普遍走弱，以及歐元自身在第三季與 11 月的部分。","第二季與歐元區主權利差收窄同時發生，算部分解釋。11 月缺合用的連續隔夜指數交換利率（OIS）資料，已暫停補查；換匯與避險資料也還缺。",1],
+ ["R3","2020 年 3 月中旬，日圓、瑞郎對美元下跌。","官方換匯操作與日本銀行的融資管道已補上，仍缺私人逐日的現貨與遠期避險調整。",1],
+ ["R4","2008 年央行換匯額度暴增之後，美元仍繼續上漲。","候選解釋是償付能力危機或額度不足，尚未量測。",0],
+ ["R5","2008 年第四季英鎊重挫，瑞郎卻持平。","候選解釋是英國銀行體系曝險與瑞郎的國別機制，尚未量測。",0],
+ ["R6","2006 年 3 月紐幣走弱，私人配置的主導角色未解。","配置與相對收益是首選，和紐西蘭本地的貿易條件與景氣競爭。",1],
+ ["R7","2019 年上半年澳幣對美元與另外四個貨幣都弱。","相對收益下修是首選，和商品抵銷、中國與貿易風險競爭。",0],
+ ["R8","2022-02-10 美國 CPI 強、殖利率升，美元卻跌。","還沒查。下一步候選，先核對事件發生的時序。",0],
+ ["R9","2001 年上半年 Fed 大幅降息，美元仍上漲。","利差變化不足以解釋該段方向；其他可能原因是美國資產需求與歐元區自身疲弱。",0],
+ ["R10","2026 年 9 月 ECB、RBNZ 升息，歐元與紐幣仍下跌。","候選是 Fed 同月升息的相對幅度，以及國別因素。",0]
+];
+document.getElementById("resid").innerHTML=RES.map(r=>`<div class="r${r[3]?" hot":""}"><span class="rid">${r[0]}</span><div><p>${r[1]}</p><p class="need">${r[2]}</p></div></div>`).join("");
+</script>
+
+</html>
